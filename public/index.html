@@ -859,6 +859,22 @@
           <span class="text-claude-muted flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-500"></i> 連續運行時間 (Uptime)</span>
           <strong id="nasModalUptime" class="font-mono font-medium truncate max-w-[190px]">--</strong>
         </div>
+        <div class="p-3 rounded-xl bg-white/50 dark:bg-stone-900/40 border border-claude-border/50 dark:border-claude-darkBorder/60 flex items-center justify-between">
+          <span class="text-claude-muted flex items-center gap-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5 text-orange-500"></i> CPU</span>
+          <strong id="nasModalCpuPct" class="font-mono font-medium">--</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-white/50 dark:bg-stone-900/40 border border-claude-border/50 dark:border-claude-darkBorder/60 flex items-center justify-between">
+          <span class="text-claude-muted flex items-center gap-1.5"><i data-lucide="network" class="w-3.5 h-3.5 text-sky-500"></i> Network</span>
+          <strong id="nasModalNet" class="font-mono font-medium">--</strong>
+        </div>
+        <div class="col-span-2 p-3 rounded-xl bg-white/50 dark:bg-stone-900/40 border border-claude-border/50 dark:border-claude-darkBorder/60 flex items-center justify-between">
+          <span class="text-claude-muted flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-amber-500"></i> Disk I/O</span>
+          <strong id="nasModalDiskIo" class="font-mono font-medium">--</strong>
+        </div>
+        <div class="col-span-2 p-3 rounded-xl bg-white/50 dark:bg-stone-900/40 border border-claude-border/50 dark:border-claude-darkBorder/60">
+          <span class="text-claude-muted flex items-center gap-1.5"><i data-lucide="database" class="w-3.5 h-3.5 text-violet-500"></i> Disks</span>
+          <div id="nasModalDisks" class="mt-2 space-y-1 font-mono font-medium">--</div>
+        </div>
       </div>
 
       <div class="mt-4 pt-3 border-t border-claude-border dark:border-claude-darkBorder flex items-center justify-between">
@@ -1152,9 +1168,23 @@
       const modalLoad5 = document.getElementById('nasModalLoad5');
       const modalRamText = document.getElementById('nasModalRamText');
       const modalRamBar = document.getElementById('nasModalRamBar');
+        const modalCpuPct = document.getElementById('nasModalCpuPct');
+        const modalNet = document.getElementById('nasModalNet');
+        const modalDiskIo = document.getElementById('nasModalDiskIo');
+        const modalDisks = document.getElementById('nasModalDisks');
       const modalTemp = document.getElementById('nasModalTemp');
       const modalContainers = document.getElementById('nasModalContainers');
       const modalUptime = document.getElementById('nasModalUptime');
+        if (modalCpuPct) modalCpuPct.innerText = data && data.cpuPct !== undefined && data.cpuPct !== null ? `${data.cpuPct}%` : '--';
+        if (modalNet) modalNet.innerText = data && (data.netUp !== undefined || data.netDown !== undefined) ? `↑ ${data.netUp ?? '--'} ↓ ${data.netDown ?? '--'} KB/s` : '--';
+        if (modalDiskIo) modalDiskIo.innerText = data && (data.diskRead !== undefined || data.diskWrite !== undefined) ? `Read ${data.diskRead ?? '--'} · Write ${data.diskWrite ?? '--'} KB/s` : '--';
+        if (modalDisks) {
+          if (data && Array.isArray(data.disks) && data.disks.length) {
+            modalDisks.innerHTML = data.disks.map(d => `<div class="flex items-center justify-between"><span>${d.dev ?? '--'} · ${d.size ?? '--'}</span><span>${d.temp && d.temp !== '--' ? `${d.temp} °C` : '--'}</span></div>`).join('');
+          } else {
+            modalDisks.innerText = '--';
+          }
+        }
 
       if (data && data.online) {
         // 頂部膠囊：綠燈 + Load
@@ -1174,6 +1204,7 @@
         modalRamBar.style.width = `${Math.min(100, Math.max(0, ramPct))}%`;
 
         modalTemp.innerText = data.temp ? `${data.temp} °C` : '-- °C';
+if(data.temp==='--')modalTemp.innerText='--';
         modalContainers.innerText = data.containers !== undefined ? `${data.containers} 個運行中` : '--';
         modalUptime.innerText = data.uptime || '--';
       } else if (data && data.reason === 'no_data') {
