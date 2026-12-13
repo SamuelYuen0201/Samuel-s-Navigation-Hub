@@ -8,6 +8,7 @@
       "id": "72ee8f1829a347348d1d44779b2efb57"
     }
   ],
+  "vars": { "NAS_TOKEN": "samuelyuen0201@gmail.com" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
