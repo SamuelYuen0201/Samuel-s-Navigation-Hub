@@ -2,6 +2,29 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // 0. 處理 /api/nas-status
+    if (url.pathname === '/api/nas-status') {
+      if (!env.NAS_KV) {
+        return Response.json({ online: false, error: 'NAS_KV binding missing' }, { status: 500 });
+      }
+      if (request.method === 'POST') {
+        if (request.headers.get('Authorization') !== `Bearer ${env.NAS_TOKEN}`) {
+          return new Response('Unauthorized', { status: 401 });
+        }
+        const payload = await request.json();
+        payload.timestamp = Date.now();
+        await env.NAS_KV.put('latest', JSON.stringify(payload));
+        return Response.json({ ok: true });
+      }
+      if (request.method === 'GET') {
+        const raw = await env.NAS_KV.get('latest');
+        if (!raw) return Response.json({ online: false, reason: 'no_data' });
+        const data = JSON.parse(raw);
+        const online = (Date.now() - data.timestamp) < 180000;
+        return Response.json({ online, ...data });
+      }
+    }
+
     // 1. 處理 POST /api/telemetry
     if (url.pathname === '/api/telemetry' && request.method === 'POST') {
       try {
