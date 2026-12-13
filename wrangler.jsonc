@@ -2,6 +2,12 @@
   "name": "samuel-hub",
   "main": "src/worker.js",
   "compatibility_date": "2026-04-01",
+  "kv_namespaces": [
+    {
+      "binding": "NAS_KV",
+      "id": "72ee8f1829a347348d1d44779b2efb57"
+    }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
